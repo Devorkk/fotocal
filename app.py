@@ -379,7 +379,7 @@ def history():
 
 @app.get("/api/health")
 def health():
-    return jsonify(ok=True, key=bool(os.environ.get("GEMINI_API_KEY")))
+    return jsonify(ok=True, key=bool(os.environ.get("GEMINI_API_KEY")), db="postgres" if db.PG else "sqlite")
 
 
 def lan_ip():

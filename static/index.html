@@ -107,7 +107,7 @@
     <div class="field"><label for="sC"><i style="background:var(--carbs)"></i>Carbohidratos (g)</label><input id="sC" type="number" inputmode="numeric" min="0" max="2000"></div>
     <div class="field"><label for="sF"><i style="background:var(--fat)"></i>Grasa (g)</label><input id="sF" type="number" inputmode="numeric" min="0" max="1000"></div>
     <div class="dlg-actions">
-      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn" value="cancel" formnovalidate autofocus>Cancelar</button>
       <button class="btn primary" value="save">Guardar meta</button>
     </div>
   </form>
@@ -848,10 +848,10 @@ function renderPD() {
       <div class="ing-ctl">
         <div class="stepper">
           <button data-pd="dec" data-i="${k}" aria-label="Menos ${esc(i.name)}">−</button>
-          <label class="amt"><input inputmode="decimal" data-amt="${k}" value="${i.amount}" aria-labelledby="pdn${k}"><span>${i.unit}</span></label>
+          <span class="amt" aria-live="polite"><b data-amt="${k}">${nf.format(i.amount)}</b><span>${i.unit}</span></span>
           <button data-pd="inc" data-i="${k}" aria-label="Más ${esc(i.name)}">+</button>
         </div>
-        <button class="ing-edit" data-pd="edit" data-i="${k}" aria-expanded="${dlg.editIdx === k}">${pencil}Valores</button>
+        <button class="ing-edit" data-pd="edit" data-i="${k}" aria-expanded="${dlg.editIdx === k}">${pencil}Editar</button>
       </div>
       <div class="per100">
         <p class="hint">Por cada 100 ${i.unit}. Para que sea exacto, escanea la etiqueta.</p>
@@ -883,7 +883,7 @@ function renderPD() {
     <div class="pd-head">
       <input class="pd-emoji" id="pdIcon" value="${esc(dlg.icon)}" maxlength="4" aria-label="Icono">
       <input class="pd-name" id="pdName" value="${esc(dlg.name)}" placeholder="Nombre, ej: Mi batido" aria-label="Nombre del habitual">
-      <button class="x" data-pd="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="x" data-pd="close" aria-label="Cerrar" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="pd-sum">
       <div class="pd-kcal"><b id="pdKcal"></b><span>kcal</span></div>
@@ -937,6 +937,32 @@ async function lookupIngredient(query, replaceIdx = null) {
   dlg.busy = false; renderPD();
 }
 
+/* Cantidades sin teclado: − / +, y manteniendo pulsado va subiendo/bajando solo. */
+const hold = { timer: null, repeated: false };
+
+function stepAmount(k, dir) {
+  const i = dlg.ings[k]; if (!i) return;
+  const step = i.unit === 'ml' ? 50 : (i.amount >= 50 ? 10 : 5);
+  i.amount = Math.max(0, Math.round((i.amount + dir * step) * 10) / 10);
+  const el = document.querySelector(`[data-amt="${k}"]`);
+  if (el) el.textContent = nf.format(i.amount);
+  refreshTotals();
+}
+
+function stopHold() { clearTimeout(hold.timer); clearInterval(hold.timer); hold.timer = null; }
+
+$('pdBody').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('[data-pd="inc"],[data-pd="dec"]'); if (!b) return;
+  const k = Number(b.dataset.i), dir = b.dataset.pd === 'inc' ? 1 : -1;
+  hold.repeated = false; stopHold();
+  hold.timer = setTimeout(() => {
+    hold.repeated = true; stepAmount(k, dir);
+    hold.timer = setInterval(() => stepAmount(k, dir), 110);
+  }, 380);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => $('pdBody').addEventListener(ev, stopHold));
+$('pdBody').addEventListener('contextmenu', (e) => { if (e.target.closest('.stepper')) e.preventDefault(); });
+
 $('pdBody').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-pd]'); if (!b) return;
   const k = Number(b.dataset.i);
@@ -945,11 +971,8 @@ $('pdBody').addEventListener('click', async (e) => {
   if (act === 'edit') { dlg.editIdx = dlg.editIdx === k ? null : k; return renderPD(); }
   if (act === 'rm') { dlg.ings.splice(k, 1); dlg.editIdx = null; return renderPD(); }
   if (act === 'inc' || act === 'dec') {
-    const i = dlg.ings[k];
-    const step = i.unit === 'ml' ? 50 : (i.amount >= 50 ? 10 : 5);
-    i.amount = Math.max(0, Math.round((i.amount + (act === 'inc' ? step : -step)) * 10) / 10);
-    document.querySelector(`[data-amt="${k}"]`).value = i.amount;
-    return refreshTotals();
+    if (hold.repeated) { hold.repeated = false; return; }   // ya lo movió el mantener pulsado
+    return stepAmount(k, act === 'inc' ? 1 : -1);
   }
   if (act === 'showadd') { dlg.showAdd = true; return renderPD(); }
   if (act === 'cat') { dlg.ings.push({ ...CATALOG[Number(b.dataset.c)] }); dlg.showAdd = false; return renderPD(); }
@@ -972,7 +995,6 @@ $('pdBody').addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'pdName') dlg.name = t.value;
   else if (t.id === 'pdIcon') dlg.icon = t.value;
-  else if (t.dataset.amt !== undefined) { dlg.ings[Number(t.dataset.amt)].amount = toNum(t.value); refreshTotals(); }
   else if (t.dataset.f) { dlg.ings[Number(t.dataset.i)][t.dataset.f] = toNum(t.value); dlg.valuesChanged = true; refreshTotals(); }
 });
 
@@ -1033,6 +1055,24 @@ document.addEventListener('visibilitychange', () => {
     if (state.day === lastToday) loadDay(today);
     lastToday = today;
   }
+});
+
+/* ---------- Teclado del móvil: las hojas y la barra de abajo suben por encima en vez de quedar tapadas ---------- */
+function fitKeyboard() {
+  const vv = window.visualViewport; if (!vv) return;
+  const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  const root = document.documentElement.style;
+  root.setProperty('--kb', kb + 'px');
+  root.setProperty('--vvh', Math.round(vv.height) + 'px');
+  document.body.classList.toggle('kb-open', kb > 80);
+}
+window.visualViewport?.addEventListener('resize', fitKeyboard);
+window.visualViewport?.addEventListener('scroll', fitKeyboard);
+fitKeyboard();
+// El campo que estás escribiendo, siempre a la vista dentro de la hoja.
+document.addEventListener('focusin', (e) => {
+  if (!e.target.matches('input')) return;
+  setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280);
 });
 
 /* ---------- Entrada con PIN y pantalla Personas ---------- */
@@ -1160,7 +1200,7 @@ function renderPeople() {
   $('peopleBody').innerHTML = `
     <div class="grab" aria-hidden="true"></div>
     <div class="pd-head"><h3 class="sheet-t">Personas</h3>
-      <button class="x" data-pp="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <button class="x" data-pp="close" aria-label="Cerrar" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <ul class="people">${state.peopleList.map((u) => {
       const pct = Math.min(100, (u.kcal / (u.goal_kcal || 2600)) * 100);
       const online = u.last_seen && Date.now() / 1000 - u.last_seen < 300;

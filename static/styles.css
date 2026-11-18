@@ -231,7 +231,7 @@ dialog h3 { margin: 0 0 16px; font: 700 18px var(--display); letter-spacing: -.0
 }
 @keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } }
 @media (min-width: 600px) { #presetDlg { margin: auto; border-radius: 28px; border-bottom: 1px solid var(--border); } }
-#presetDlg .in { overflow-y: auto; max-height: 92dvh; padding: 0 16px; }
+#presetDlg .in { overflow-y: auto; max-height: min(92dvh, calc(var(--vvh, 100dvh) - 8px)); padding: 0 16px; }
 .grab { width: 40px; height: 5px; border-radius: 99px; background: var(--border); margin: 10px auto 6px; }
 
 .pd-head { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
@@ -273,10 +273,11 @@ dialog h3 { margin: 0 0 16px; font: 700 18px var(--display); letter-spacing: -.0
 .ing-kcal small { font: 500 12px var(--body); color: var(--muted); letter-spacing: 0; }
 .ing-ctl { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .stepper { display: flex; align-items: center; background: var(--surface); border-radius: 14px; padding: 3px; }
-.stepper button { width: 44px; height: 42px; border-radius: 11px; border: 0; background: none; color: var(--text); font-size: 22px; font-weight: 600; }
+.stepper button { width: 48px; height: 44px; border-radius: 11px; border: 0; background: none; color: var(--text); font-size: 24px; font-weight: 600;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .stepper button:active { background: var(--surface-2); }
 .stepper .amt { display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 84px; }
-.stepper input { width: 52px; height: 42px; text-align: right; border: 0; background: none; font: 700 18px var(--display); letter-spacing: -.02em; padding: 0; }
+.stepper .amt b { font: 700 18px var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .stepper .amt span { color: var(--muted); font-weight: 600; font-size: 13px; }
 .ing-edit {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px;
@@ -289,7 +290,7 @@ dialog h3 { margin: 0 0 16px; font: 700 18px var(--display); letter-spacing: -.0
 .per100 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .per100 label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
 .per100 label.p { color: var(--protein); } .per100 label.c { color: var(--carbs); } .per100 label.f { color: var(--fat); }
-.per100 input { width: 100%; height: 42px; border-radius: 10px; border: 0; background: var(--surface-2); text-align: center; font-size: 15px; font-weight: 700; }
+.per100 input { width: 100%; height: 44px; border-radius: 10px; border: 0; background: var(--surface-2); text-align: center; font-size: 16px; font-weight: 700; }
 .per100 .hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
 .per100-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
 
@@ -372,7 +373,7 @@ dialog.sheet {
   border-radius: 28px 28px 0 0; border-bottom: 0; animation: sheet-in .25s cubic-bezier(.2, .8, .2, 1);
 }
 @media (min-width: 600px) { dialog.sheet { margin: auto; border-radius: 28px; border-bottom: 1px solid var(--border); } }
-dialog.sheet .in { overflow-y: auto; max-height: 92dvh; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
+dialog.sheet .in { overflow-y: auto; max-height: min(92dvh, calc(var(--vvh, 100dvh) - 8px)); padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
 .sheet-t { flex: 1; margin: 0; font: 700 20px var(--display); letter-spacing: -.02em; }
 .people { list-style: none; margin: 10px 0 14px; padding: 4px 14px; background: var(--surface-2); border-radius: 20px; }
 .people li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
@@ -459,3 +460,8 @@ dialog.cam::backdrop { background: #000; }
 
 :focus-visible { outline: 2.5px solid var(--protein); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Con el teclado abierto: la hoja se apoya justo encima del teclado y la barra de abajo se esconde. */
+#presetDlg, dialog.sheet { margin-bottom: var(--kb, 0px); transition: margin-bottom .15s ease; }
+body.kb-open .dock .dock-row { display: none; }
+.dock { bottom: var(--kb, 0px); }
