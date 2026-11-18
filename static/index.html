@@ -418,6 +418,7 @@ function render() {
           <button class="chip blue" type="submit">${busy ? 'Calculando…' : 'Recalcular'}</button>
         </form>`;
     return `
+    <div class="swipe" data-sid="${e.id}"><span class="swipe-label" aria-hidden="true">Borrar</span>
     <div class="card ${state.open === e.id ? 'open' : ''} ${state.justAdded === e.id ? 'new' : ''}" data-id="${e.id}">
       <button class="row" data-toggle="${e.id}" aria-expanded="${state.open === e.id}">
         ${e.thumb ? `<img class="thumb" src="${e.thumb}" alt="">` : `<div class="thumb ico">${esc(e.icon || '✍️')}</div>`}
@@ -439,11 +440,11 @@ function render() {
           <button class="chip tomato end" data-del="${e.id}">Borrar</button>
         </div>
       </div>
-    </div>`;
+    </div></div>`;
   }).join('');
 
   list.innerHTML = pend + items || `
-    <div class="empty"><b>Plato vacío</b>Hazle una foto a lo que vas a comer.<br><label class="chip tomato" for="cameraInput">📷 Hacer foto</label></div>`;
+    <div class="empty"><b>Plato vacío</b>Hazle una foto a lo que vas a comer.<br><button class="chip tomato" data-opencam="1">📷 Hacer foto</button></div>`;
 }
 
 /* ---------- Semana ---------- */
@@ -513,7 +514,51 @@ $('prevDay').addEventListener('click', () => loadDay(addDays(state.day, -1)));
 $('nextDay').addEventListener('click', () => loadDay(addDays(state.day, 1)));
 $('week').addEventListener('click', (e) => { const b = e.target.closest('[data-day]'); if (b) loadDay(b.dataset.day); });
 
+/* Deslizar una comida hacia la izquierda la borra (con "Deshacer"). Vertical sigue siendo scroll. */
+let sw = null, swipedAt = 0;
+$('list').addEventListener('pointerdown', (e) => {
+  const wrap = e.target.closest('.swipe');
+  if (!wrap || e.button > 0 || e.target.closest('input, form, .detail')) return;
+  sw = { wrap, card: wrap.querySelector('.card'), x: e.clientX, y: e.clientY, dx: 0, active: false, pid: e.pointerId };
+});
+$('list').addEventListener('pointermove', (e) => {
+  if (!sw || e.pointerId !== sw.pid) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.active) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // es scroll
+    if (dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      sw.active = true; sw.card.style.transition = 'none';
+      try { sw.card.setPointerCapture(sw.pid); } catch {}
+    } else return;
+  }
+  sw.dx = Math.min(0, dx);
+  sw.card.style.transform = `translateX(${sw.dx}px)`;
+  const armed = -sw.dx > sw.wrap.offsetWidth * 0.35;
+  if (armed !== sw.wrap.classList.contains('armed')) {
+    sw.wrap.classList.toggle('armed', armed);
+    if (armed) { try { navigator.vibrate?.(12); } catch {} }
+  }
+});
+function endSwipe() {
+  if (!sw) return;
+  const { wrap, card, dx, active } = sw; sw = null;
+  if (!active) return;
+  swipedAt = Date.now();                       // que el toque no abra la tarjeta
+  if (-dx > wrap.offsetWidth * 0.35) {
+    card.style.transition = 'transform .18s ease-in';
+    card.style.transform = `translateX(${-wrap.offsetWidth - 20}px)`;
+    setTimeout(() => deleteEntry(Number(wrap.dataset.sid)), 170);
+  } else {
+    card.style.transition = 'transform .2s ease-out';
+    card.style.transform = '';
+    wrap.classList.remove('armed');
+  }
+}
+['pointerup', 'pointercancel'].forEach((ev) => $('list').addEventListener(ev, endSwipe));
+
 $('list').addEventListener('click', async (e) => {
+  if (Date.now() - swipedAt < 350) return;
+  if (e.target.closest('[data-opencam]')) return openCamera({ mode: 'food' });
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.toggle) {
     const id = Number(t.dataset.toggle);
@@ -1053,6 +1098,78 @@ document.addEventListener('visibilitychange', () => {
     if (state.day === lastToday) loadDay(today);
     lastToday = today;
   }
+});
+
+/* ---------- Gestos de app: deslizar el aviso, tocar fuera para cerrar, arrastrar hojas hacia abajo ---------- */
+function hideToast() {
+  const t = $('toast'); clearTimeout(toastT);
+  t.classList.remove('show'); t.style.removeProperty('--tx'); t.style.removeProperty('--ty');
+  try { t.hidePopover(); } catch {}
+}
+(() => {   // el aviso se quita deslizándolo hacia un lado o hacia abajo
+  const t = $('toast'); let d = null;
+  t.addEventListener('pointerdown', (e) => { if (!e.target.closest('.toast-btn')) d = { x: e.clientX, y: e.clientY, pid: e.pointerId }; });
+  t.addEventListener('pointermove', (e) => {
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = Math.max(0, e.clientY - d.y);
+    t.style.setProperty('--tx', dx + 'px'); t.style.setProperty('--ty', dy + 'px');
+    t.style.opacity = String(Math.max(0.2, 1 - Math.max(Math.abs(dx), dy * 2) / 220));
+    try { t.setPointerCapture(d.pid); } catch {}
+  });
+  const end = (e) => {
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y; d = null; t.style.opacity = '';
+    if (Math.abs(dx) > 60 || dy > 30) hideToast();
+    else { t.style.removeProperty('--tx'); t.style.removeProperty('--ty'); }
+  };
+  t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
+})();
+
+// Tocar fuera de una hoja/diálogo (en la zona oscura) lo cierra. La cámara no.
+document.querySelectorAll('dialog:not(#cam)').forEach((dlgEl) => {
+  dlgEl.addEventListener('click', (e) => {
+    if (e.target !== dlgEl) return;
+    const r = dlgEl.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside) dlgEl.close();
+  });
+});
+
+// Arrastrar una hoja hacia abajo desde su parte de arriba la cierra.
+document.querySelectorAll('#presetDlg, dialog.sheet').forEach((sheet) => {
+  let d = null;
+  sheet.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.grab, .pd-head, .pd-sum') || e.target.closest('input, button')) return;
+    d = { y: e.clientY, pid: e.pointerId, dy: 0 };
+  });
+  sheet.addEventListener('pointermove', (e) => {
+    if (!d) return;
+    d.dy = Math.max(0, e.clientY - d.y);
+    if (d.dy > 4) { try { sheet.setPointerCapture(d.pid); } catch {} }
+    sheet.style.transition = 'none';
+    sheet.style.transform = `translateY(${d.dy}px)`;
+  });
+  const end = () => {
+    if (!d) return;
+    const dy = d.dy; d = null;
+    sheet.style.transition = 'transform .2s ease-out';
+    if (dy > 110) { sheet.style.transform = 'translateY(100%)'; setTimeout(() => { sheet.close(); sheet.style.transform = ''; sheet.style.transition = ''; }, 190); }
+    else sheet.style.transform = '';
+  };
+  sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
+});
+
+// Tocar fuera cierra la barra de escribir y pliega la comida abierta.
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('dialog, .toast, .gate')) return;
+  if ($('textbar').classList.contains('show') && !e.target.closest('.dock')) {
+    $('textbar').classList.remove('show'); $('textInput').blur();
+  }
+});
+document.addEventListener('click', (e) => {
+  if (state.open == null || e.target.closest('dialog, .toast, .gate')) return;
+  if (e.target.closest(`.card[data-id="${state.open}"]`) || e.target.closest('.row[data-toggle]')) return;
+  state.open = null; render();
 });
 
 /* ---------- Teclado del móvil: las hojas y la barra de abajo suben por encima en vez de quedar tapadas ---------- */

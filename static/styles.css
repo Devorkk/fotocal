@@ -326,7 +326,7 @@ dialog h3 { margin: 0 0 16px; font: 700 18px var(--display); letter-spacing: -.0
 /* Abajo, encima de la barra (cerca del pulgar). Va en "popover" para verse también sobre los diálogos. */
 .toast {
   position: fixed; inset: auto; margin: 0; border: 0;
-  left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 0);
+  left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(calc(-50% + var(--tx, 0px)), var(--ty, 0px)); touch-action: none;
   display: none; align-items: center; gap: 14px; width: max-content; max-width: min(92vw, 440px);
   background: var(--text); color: var(--bg); padding: 10px 10px 10px 18px; border-radius: 16px; font-size: 14px; font-weight: 600;
   z-index: 20; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .6);
@@ -469,3 +469,16 @@ dialog.cam::backdrop { background: #000; }
 #presetDlg, dialog.sheet { margin-bottom: var(--kb, 0px); transition: margin-bottom .15s ease; }
 body.kb-open .dock .dock-row { display: none; }
 body.kb-open .dock { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); }
+
+/* Deslizar comida para borrar: detrás asoma el rojo "Borrar" */
+.swipe { position: relative; flex: none; border-radius: 18px; background: var(--tomato-soft); }
+.swipe-label {
+  position: absolute; inset: 0 18px 0 auto; display: flex; align-items: center;
+  color: var(--tomato); font-weight: 800; font-size: 14px; transition: transform .15s;
+}
+.swipe.armed { background: var(--tomato-fill); }
+.swipe.armed .swipe-label { color: #fff; transform: scale(1.08); }
+.swipe .card { position: relative; touch-action: pan-y; }
+/* Hojas: se pueden arrastrar desde arriba */
+.grab, .pd-head, .pd-sum { touch-action: none; }
+.grab { cursor: grab; }
