@@ -1,0 +1,4 @@
+flask>=3.0
+gunicorn>=22.0
+pg8000>=1.31  # Postgres (Neon) cuando hay DATABASE_URL; en local se usa SQLite
+cryptography>=42  # solo para HTTPS local (cámara en el móvil); en Render no se usa

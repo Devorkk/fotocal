@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111112">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Fotocal</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Fotocal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Entrada con PIN: se pide una vez y el navegador lo recuerda -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-in" id="gateBody"></div>
+</div>
+
+<dialog id="people" class="sheet" aria-label="Personas">
+  <div class="in" id="peopleBody"></div>
+</dialog>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="brand-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+      Fotocal
+    </div>
+    <div class="head-actions">
+    <button class="avatar" id="peopleBtn" aria-label="Personas y últimos accesos" title="Personas"><span id="meInitial">·</span></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Ajustar meta" title="Ajustar meta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+    </button>
+    </div>
+  </header>
+
+  <div class="daynav">
+    <button id="prevDay" aria-label="Día anterior">‹</button>
+    <div class="label" id="dayLabel">Hoy</div>
+    <button id="nextDay" aria-label="Día siguiente">›</button>
+  </div>
+
+  <div class="ring-box" id="ringBox">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="ring-track" cx="100" cy="100" r="86" fill="none" stroke-width="18"/>
+      <circle class="seg seg-p" id="segP" cx="100" cy="100" r="86" fill="none" stroke-width="18" stroke-dasharray="0 999"/>
+      <circle class="seg seg-c" id="segC" cx="100" cy="100" r="86" fill="none" stroke-width="18" stroke-dasharray="0 999"/>
+      <circle class="seg seg-f" id="segF" cx="100" cy="100" r="86" fill="none" stroke-width="18" stroke-dasharray="0 999"/>
+    </svg>
+    <div class="ring-center">
+      <div class="ring-big" id="remaining">2600</div>
+      <div class="ring-small" id="remainingLabel">kcal por comer</div>
+      <div class="ring-sub"><b id="eaten">0</b> / <span id="goal">2600</span></div>
+    </div>
+  </div>
+
+  <div class="macros">
+    <div class="macro p"><div class="k">Proteína</div><div class="v" id="mP">0<small> / 160 g</small></div><div class="bar"><i id="bP"></i></div></div>
+    <div class="macro c"><div class="k">Carbos</div><div class="v" id="mC">0<small> / 300 g</small></div><div class="bar"><i id="bC"></i></div></div>
+    <div class="macro f"><div class="k">Grasa</div><div class="v" id="mF">0<small> / 85 g</small></div><div class="bar"><i id="bF"></i></div></div>
+  </div>
+
+  <div class="week" id="week"></div>
+
+  <h2>Habituales</h2>
+  <div class="presets" id="presets"></div>
+
+  <h2 id="listTitle">Comidas</h2>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="dock">
+  <div class="wrap">
+    <form class="textbar" id="textbar">
+      <input id="textInput" placeholder="Ej: coca-cola zero, empanada de atún…" autocomplete="off" aria-label="Qué has comido (sirve también como descripción de la foto)">
+      <button type="submit">Añadir</button>
+    </form>
+    <div class="dock-row">
+      <label class="side blue" for="galleryInput" aria-label="Subir de la galería" title="Galería">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+      </label>
+      <button class="shoot" id="shootBtn" aria-label="Abrir cámara" title="Hacer foto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <button class="side yolk" id="textBtn" aria-label="Escribir lo que has comido" title="Escribir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+    </div>
+  </div>
+  <input class="hidden-input" id="cameraInput" type="file" accept="image/*" capture="environment">
+  <input class="hidden-input" id="galleryInput" type="file" accept="image/*" multiple>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h3>Tu meta diaria</h3>
+    <div class="field"><label for="sK"><i style="background:var(--tomato)"></i>Calorías (kcal)</label><input id="sK" type="number" inputmode="numeric" min="500" max="10000"></div>
+    <div class="field"><label for="sP"><i style="background:var(--protein)"></i>Proteína (g)</label><input id="sP" type="number" inputmode="numeric" min="0" max="1000"></div>
+    <div class="field"><label for="sC"><i style="background:var(--carbs)"></i>Carbohidratos (g)</label><input id="sC" type="number" inputmode="numeric" min="0" max="2000"></div>
+    <div class="field"><label for="sF"><i style="background:var(--fat)"></i>Grasa (g)</label><input id="sF" type="number" inputmode="numeric" min="0" max="1000"></div>
+    <div class="dlg-actions">
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn primary" value="save">Guardar meta</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="presetDlg" aria-label="Editar habitual">
+  <div class="in" id="pdBody"></div>
+</dialog>
+<input class="hidden-input" id="labelInput" type="file" accept="image/*" capture="environment">
+
+<!-- Cámara propia: 3 modos con su marco de encuadre -->
+<dialog id="cam" class="cam" aria-label="Cámara">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div class="cam-frame" id="camFrame" aria-hidden="true">
+    <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+    <i class="scan"></i>
+  </div>
+  <div class="cam-top">
+    <button class="cam-ic" id="camClose" aria-label="Cerrar cámara">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <button class="cam-ic" id="camTorch" aria-label="Linterna" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+    </button>
+  </div>
+  <p class="cam-hint" id="camHint">Encuadra el plato</p>
+  <div class="cam-bottom">
+    <div class="cam-modes" id="camModes" role="radiogroup" aria-label="Qué vas a escanear">
+      <button role="radio" data-mode="food" aria-checked="true">Comida</button>
+      <button role="radio" data-mode="barcode" aria-checked="false">Código de barras</button>
+      <button role="radio" data-mode="label" aria-checked="false">Etiqueta</button>
+    </div>
+    <div class="cam-row">
+      <label class="cam-ic big" for="galleryInput" aria-label="Elegir de la galería">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+      </label>
+      <button class="cam-shutter" id="camShutter" aria-label="Hacer foto"><span></span></button>
+      <span class="cam-ic big ghost" aria-hidden="true"></span>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const CIRC = 2 * Math.PI * 86;
+const nf = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
+
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+
+const state = {
+  day: ymd(new Date()),
+  entries: [],
+  totals: { calories: 0, protein: 0, carbs: 0, fat: 0 },
+  settings: { goal_kcal: 2600, goal_protein: 160, goal_carbs: 300, goal_fat: 85 },
+  pending: [],   // fotos analizándose
+  open: null,
+  presets: [],
+  imgCache: {},  // foto grande de cada comida de esta sesión (para recalcular)
+};
+
+/* El token se guarda en este navegador tras meter el PIN: no vuelve a pedirlo. */
+const TKEY = 'fotocal.token';
+const getToken = () => { try { return localStorage.getItem(TKEY) || ''; } catch { return ''; } };
+const setToken = (t) => { try { t ? localStorage.setItem(TKEY, t) : localStorage.removeItem(TKEY); } catch {} };
+const authHeaders = () => ({ 'Content-Type': 'application/json', 'X-Token': getToken() });
+
+async function api(path, opts = {}) {
+  let res;
+  try {
+    res = await fetch(path, {
+      ...opts,
+      headers: authHeaders(),
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+  } catch {
+    throw new Error('Sin conexión con Fotocal. Revisa el WiFi y prueba otra vez.');   // sin status = sin red
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && data.code === 'auth') { setToken(''); showGate(); }
+  if (!res.ok) throw Object.assign(new Error(data.error || 'El servidor no respondió bien. Prueba otra vez.'), { status: res.status, code: data.code });
+  return data;
+}
+
+let toastT;
+function toast(msg, action) {
+  const t = $('toast');
+  t.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'toast-btn'; b.textContent = action.label;
+    b.onclick = () => { t.classList.remove('show'); action.run(); };
+    t.append(b);
+  }
+  // Re-abrir el popover lo pone por encima de cualquier diálogo abierto.
+  try { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } catch {}
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { t.classList.remove('show'); try { t.hidePopover(); } catch {} }, action ? 5000 : 3200);
+}
+
+/* ---------- Imagen: comprimir en el móvil para que vuele ---------- */
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { resolve(img); URL.revokeObjectURL(url); };
+    img.onerror = () => { reject(new Error('No se pudo leer la imagen')); URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+}
+function resize(img, max, quality) {
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', quality);
+}
+function squareThumb(img, size) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const m = Math.min(img.naturalWidth, img.naturalHeight);
+  c.getContext('2d').drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, size, size);
+  return c.toDataURL('image/jpeg', 0.7);
+}
+
+/* ---------- Flujo principal: foto -> calorías ---------- */
+async function handleFiles(files) {
+  for (const file of files) addPhoto(file);
+}
+
+// Si hay texto escrito en la barra, va como descripción de la foto ("coca-cola zero", "empanada de atún").
+function takeNote() {
+  const v = $('textInput').value.trim();
+  if (!v) return null;
+  $('textInput').value = ''; $('textbar').classList.remove('show');
+  return v;
+}
+
+/* Las fotos pendientes se guardan en el móvil: si bloqueas la pantalla o cierras la app
+   justo después de la foto, al volver a abrirla se reenvían solas (sin duplicarse). */
+const PKEY = 'fotocal.pending.v1';
+const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function savePending() {
+  try {
+    const keep = state.pending.filter((p) => p.image || p.note || p.barcode)
+      .map(({ id, day, image, thumb, note, mode, barcode }) => ({ id, day, image, thumb, note, mode, barcode }));
+    if (keep.length) localStorage.setItem(PKEY, JSON.stringify(keep));
+    else localStorage.removeItem(PKEY);
+  } catch { /* sin almacenamiento: seguimos sin guardar */ }
+}
+
+function restorePending() {
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(PKEY) || '[]'); } catch {}
+  for (const p of saved) {
+    if (state.pending.some((x) => x.id === p.id)) continue;
+    const tmp = { ...p, status: 'pending' };
+    state.pending.push(tmp);
+    submit(tmp);
+  }
+}
+
+function retryOffline() {
+  for (const p of state.pending) if (p.offline && p.status === 'error') submit(p);
+}
+addEventListener('online', retryOffline);
+
+async function addPhoto(file, mode = 'food') {
+  const note = takeNote();
+  const tmp = { id: newId(), day: state.day, thumb: null, status: 'pending', note, mode };
+  state.pending.unshift(tmp); render();
+  try {
+    const img = await loadImage(file);
+    tmp.thumb = squareThumb(img, 240);
+    tmp.image = resize(img, 1024, 0.82);
+    savePending(); render();
+    await submit(tmp);
+  } catch (e) {
+    tmp.status = 'error'; tmp.error = e.message; render();
+  }
+}
+
+async function addText(note) {
+  const tmp = { id: newId(), day: state.day, thumb: null, note, status: 'pending' };
+  state.pending.unshift(tmp); savePending(); render();
+  await submit(tmp);
+}
+
+async function submit(tmp) {
+  if (tmp.sending) return;
+  tmp.sending = true; tmp.status = 'pending'; tmp.offline = false; render();
+  try {
+    const entry = await api('/api/analyze', {
+      method: 'POST',
+      body: { client_id: tmp.id, day: tmp.day || state.day, image: tmp.image, thumb: tmp.thumb, note: tmp.note, mode: tmp.mode, barcode: tmp.barcode },
+    });
+    state.pending = state.pending.filter((p) => p !== tmp);
+    savePending();
+    if (tmp.image) state.imgCache[entry.id] = tmp.image;
+    if (entry.day === state.day && !state.entries.some((x) => x.id === entry.id)) state.entries.unshift(entry);
+    state.justAdded = entry.id;
+    recompute(); render(); loadWeek();
+    state.justAdded = null;
+    toast(`${entry.name}: +${nf.format(entry.calories)} kcal`);
+    try { navigator.vibrate?.(25); } catch {}
+  } catch (e) {
+    tmp.sending = false;
+    // Si Gemini está saturado, reintenta solo una vez antes de molestarte.
+    if ((e.status === 503 || e.status === 504 || e.status === 502) && !tmp.autoRetried) {
+      tmp.autoRetried = true;
+      await new Promise((r) => setTimeout(r, 2500));
+      return submit(tmp);
+    }
+    if (!e.status) {   // sin red / app en segundo plano: se reintenta sola al volver
+      tmp.offline = true;
+      e.message = 'Sin conexión. La reenvío sola cuando vuelvas.';
+    } else if (e.status === 422) {
+      state.pending = state.pending.filter((p) => p !== tmp); savePending();   // no era comida: no la guardes
+      render();
+      toast(e.message, e.code === 'barcode_not_found' ? { label: 'Escanear tabla', run: () => openCamera({ mode: 'label' }) } : undefined);
+      return;
+    }
+    tmp.status = 'error'; tmp.error = e.message; render();
+    return;
+  }
+  tmp.sending = false;
+}
+
+function recompute() {
+  const t = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+  for (const e of state.entries) for (const k in t) t[k] += e[k];
+  state.totals = t;
+}
+
+/* ---------- Pintar ---------- */
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function renderSummary() {
+  const s = state.settings, t = state.totals;
+  const left = s.goal_kcal - t.calories;
+  const pct = Math.min(1, t.calories / s.goal_kcal);
+  // El plato se rellena por tramos: cada macro ocupa la parte de kcal que aporta.
+  const filled = CIRC * pct;
+  const shares = [t.protein * 4, t.carbs * 4, t.fat * 9];
+  const sum = shares.reduce((a, b) => a + b, 0) || 1;
+  if (!shares.some(Boolean)) shares[1] = 1;
+  let start = 0;
+  ['segP', 'segC', 'segF'].forEach((id, k) => {
+    const len = (filled * shares[k]) / sum;
+    const gap = len > 6 && pct < 1 ? 2.5 : 0;
+    const el = $(id);
+    el.style.strokeDasharray = `${Math.max(0, len - gap)} ${CIRC}`;
+    el.style.strokeDashoffset = -start;
+    start += len;
+  });
+  $('ringBox').classList.toggle('done', left <= 0);
+  $('remaining').textContent = nf.format(Math.abs(left));
+  $('remainingLabel').textContent = left > 0 ? 'kcal por comer' : (Math.abs(left) < 1 ? '¡meta clavada!' : 'kcal de más · meta cumplida');
+  $('eaten').textContent = nf.format(t.calories);
+  $('goal').textContent = nf.format(s.goal_kcal);
+  const m = [['P', t.protein, s.goal_protein], ['C', t.carbs, s.goal_carbs], ['F', t.fat, s.goal_fat]];
+  for (const [k, v, g] of m) {
+    $('m' + k).innerHTML = `${nf.format(v)}<small>de ${nf.format(g)} g</small>`;
+    $('b' + k).style.width = Math.min(100, (v / g) * 100) + '%';
+  }
+}
+
+function renderDay() {
+  const today = ymd(new Date());
+  const d = parseYmd(state.day);
+  let label = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
+  if (state.day === today) label = 'Hoy';
+  else if (state.day === addDays(today, -1)) label = 'Ayer';
+  $('dayLabel').textContent = label;
+  $('nextDay').disabled = state.day >= today;
+  $('listTitle').textContent = state.day === today ? 'Hoy has comido' : 'Comidas de ese día';
+}
+
+function render() {
+  renderSummary(); renderDay();
+  const list = $('list');
+  const pend = state.pending.map((p) => `
+    <div class="card ${p.status === 'error' ? 'err' : 'pending'}" data-pid="${p.id}">
+      <div class="row">
+        ${p.thumb ? `<img class="thumb" src="${p.thumb}" alt="">` : `<div class="thumb shimmer"></div>`}
+        <div class="meta">
+          <div class="name">${p.status !== 'error' ? esc(p.note || (p.barcode ? 'Código ' + p.barcode : 'Analizando…')) : (p.offline ? 'Pendiente de enviar' : 'No se pudo analizar')}</div>
+          <div class="sub">${p.status === 'error' ? esc(p.error || p.name) : '<span class="shimmer" style="display:inline-block;width:120px;height:10px"></span>'}</div>
+        </div>
+        ${p.status === 'pending' ? '<div class="kcal"><span class="shimmer" style="display:inline-block;width:46px;height:18px"></span></div>' : ''}
+      </div>
+      ${p.status === 'error' ? `<div class="detail" style="display:block"><div class="actions">
+        <button class="chip blue" data-retry="${p.id}">Reintentar</button>
+        <button class="chip tomato end" data-discard="${p.id}">Descartar</button></div></div>` : ''}
+    </div>`).join('');
+
+  const items = state.entries.map((e) => {
+    const time = new Date(e.created_at * 1000).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    const parts = (e.items || []).map((i) => `<li><b>${esc(i.name)}</b><span>${nf.format(i.grams)} ${i.unit || 'g'} · ${nf.format(i.calories)} kcal</span></li>`).join('');
+    const isPreset = e.model === 'habitual';
+    const busy = state.fixing === e.id;
+    const fix = isPreset ? '' : `
+        <form class="fix ${busy ? 'busy' : ''}" data-fix="${e.id}">
+          <input name="note" placeholder="¿Qué es? Ej: empanada de atún, coca-cola zero" autocomplete="off" aria-label="Describe la comida para recalcular">
+          <button class="chip blue" type="submit">${busy ? 'Calculando…' : 'Recalcular'}</button>
+        </form>`;
+    return `
+    <div class="card ${state.open === e.id ? 'open' : ''} ${state.justAdded === e.id ? 'new' : ''}" data-id="${e.id}">
+      <button class="row" data-toggle="${e.id}" aria-expanded="${state.open === e.id}">
+        ${e.thumb ? `<img class="thumb" src="${e.thumb}" alt="">` : `<div class="thumb ico">${esc(e.icon || '✍️')}</div>`}
+        <div class="meta">
+          <div class="name">${esc(e.name)}</div>
+          <div class="sub"><span>${time}</span><span class="tag p">P ${nf.format(e.protein)}</span><span class="tag c">C ${nf.format(e.carbs)}</span><span class="tag f">G ${nf.format(e.fat)}</span></div>
+        </div>
+        <div class="kcal">${nf.format(e.calories)}<small>kcal</small></div>
+      </button>
+      <div class="detail">
+        ${parts ? `<ul class="items">${parts}</ul>` : ''}
+        ${fix}
+        <div class="actions">
+          <div class="seg-ctl" role="group" aria-label="Ración">
+            ${[[0.5, '½', 'Media ración'], [1, '1', 'Ración normal'], [1.5, '1,5', 'Ración y media'], [2, '×2', 'Doble ración']].map(([v, l, a]) =>
+              `<button class="chip ${(e.portion || 1) === v ? 'on' : ''}" data-portion="${v}" data-eid="${e.id}" aria-label="${a}" aria-pressed="${(e.portion || 1) === v}">${l}</button>`).join('')}
+          </div>
+          ${isPreset ? '' : `<button class="chip yolk" data-labelfor="${e.id}">📷 Escanear etiqueta</button>`}
+          <button class="chip tomato end" data-del="${e.id}">Borrar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  list.innerHTML = pend + items || `
+    <div class="empty"><b>Plato vacío</b>Hazle una foto a lo que vas a comer.<br><label class="chip tomato" for="cameraInput">📷 Hacer foto</label></div>`;
+}
+
+/* ---------- Semana ---------- */
+async function loadWeek() {
+  // Semana de lunes a domingo del día que estás viendo.
+  const today = ymd(new Date());
+  const dow = (parseYmd(state.day).getDay() + 6) % 7;   // 0 = lunes
+  const monday = addDays(state.day, -dow);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const letters = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  const names = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  let data = {};
+  try { data = await api('/api/history?days=' + days.join(',')); } catch {}
+  const goal = state.settings.goal_kcal;
+  $('week').innerHTML = days.map((d, i) => {
+    const kcal = data[d] || 0;
+    const h = Math.min(100, (kcal / goal) * 100);
+    const future = d > today;
+    return `<button class="wd ${d === state.day ? 'sel' : ''} ${d === today ? 'today' : ''}" data-day="${d}" ${future ? 'disabled' : ''}
+      aria-label="${names[i]}: ${nf.format(kcal)} kcal">
+      <div class="col"><i class="${kcal >= goal ? 'done' : ''}" style="height:${h}%"></i></div><span>${letters[i]}</span></button>`;
+  }).join('');
+}
+
+async function loadDay(day) {
+  if (state.day !== day) { state.entries = []; recompute(); }   // no enseñes las comidas del día anterior
+  state.day = day; state.open = null;
+  render();
+  try {
+    const data = await api('/api/day/' + day);
+    if (state.day !== day) return;
+    state.entries = data.entries.filter((x) => !pendingDeletes.has(x.id));
+    state.settings = data.settings; recompute();
+    render(); loadWeek();
+  } catch (e) { toast(e.message, { label: 'Reintentar', run: () => loadDay(day) }); }
+}
+
+/* ---------- Eventos ---------- */
+$('cameraInput').addEventListener('change', (e) => {
+  const mode = state.captureMode || 'food'; state.captureMode = null;
+  for (const f of e.target.files) addPhoto(f, mode);
+  e.target.value = '';
+});
+$('galleryInput').addEventListener('change', async (e) => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!$('cam').open) return handleFiles(files);
+  // Galería abierta desde la cámara: respeta el modo (comida / código / etiqueta).
+  const mode = cam.mode, onCapture = cam.onCapture;
+  closeCamera();
+  if (onCapture && files[0]) return onCapture(await readLabelPhoto(files[0]));
+  for (const f of files) addPhoto(f, mode);
+});
+
+$('textBtn').addEventListener('click', () => {
+  const bar = $('textbar'); bar.classList.toggle('show');
+  if (bar.classList.contains('show')) $('textInput').focus();
+});
+$('textbar').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('textInput').value.trim();
+  if (!v) { $('textInput').focus(); return toast('Escribe qué has comido'); }
+  $('textInput').value = ''; $('textbar').classList.remove('show');
+  addText(v);
+});
+
+$('prevDay').addEventListener('click', () => loadDay(addDays(state.day, -1)));
+$('nextDay').addEventListener('click', () => loadDay(addDays(state.day, 1)));
+$('week').addEventListener('click', (e) => { const b = e.target.closest('[data-day]'); if (b) loadDay(b.dataset.day); });
+
+$('list').addEventListener('click', async (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.toggle) {
+    const id = Number(t.dataset.toggle);
+    state.open = state.open === id ? null : id; render();
+  } else if (t.dataset.portion) {
+    const id = Number(t.dataset.eid);
+    try {
+      const upd = await api('/api/entries/' + id, { method: 'PATCH', body: { portion: Number(t.dataset.portion) } });
+      state.entries = state.entries.map((x) => (x.id === id ? upd : x));
+      recompute(); render(); loadWeek();
+    } catch (err) { toast(err.message); }
+  } else if (t.dataset.del) {
+    deleteEntry(Number(t.dataset.del));
+  } else if (t.dataset.labelfor) {
+    const id = Number(t.dataset.labelfor);
+    openCamera({ mode: 'label', lock: true, fallback: () => { state.labelTarget = { type: 'entry', id }; $('labelInput').click(); },
+      onCapture: (img) => labelForEntry(id, img) });
+  } else if (t.dataset.retry) {
+    const p = state.pending.find((x) => x.id === t.dataset.retry); if (p) submit(p);
+  } else if (t.dataset.discard) {
+    state.pending = state.pending.filter((x) => x.id !== t.dataset.discard); savePending(); render();
+  }
+});
+
+$('settingsBtn').addEventListener('click', () => {
+  const s = state.settings;
+  $('sK').value = s.goal_kcal; $('sP').value = s.goal_protein; $('sC').value = s.goal_carbs; $('sF').value = s.goal_fat;
+  $('settings').showModal();
+});
+$('settings').addEventListener('close', async () => {
+  if ($('settings').returnValue !== 'save') return;
+  try {
+    state.settings = await api('/api/settings', { method: 'PUT', body: {
+      goal_kcal: +$('sK').value || 2600, goal_protein: +$('sP').value || 0,
+      goal_carbs: +$('sC').value || 0, goal_fat: +$('sF').value || 0,
+    } });
+    render(); loadWeek(); toast('Meta guardada');
+  } catch (e) { toast(e.message); }
+});
+
+// Si el día cambia con la app abierta (pasada la medianoche), salta a hoy.
+/* ---------- Borrar con "Deshacer" (sin confirm(): algunos navegadores lo bloquean) ---------- */
+const pendingDeletes = new Map();   // id -> timer
+
+function commitDelete(id) {
+  clearTimeout(pendingDeletes.get(id));
+  pendingDeletes.delete(id);
+  fetch('/api/entries/' + id, { method: 'DELETE', keepalive: true, headers: authHeaders() })
+    .then((r) => { if (!r.ok) throw new Error(); loadWeek(); })
+    .catch(() => toast('No se pudo borrar. Comprueba la conexión.', { label: 'Reintentar', run: () => commitDelete(id) }));
+}
+
+function deleteEntry(id) {
+  const idx = state.entries.findIndex((x) => x.id === id);
+  if (idx < 0) return;
+  const [entry] = state.entries.splice(idx, 1);
+  state.open = null; recompute(); render();
+  pendingDeletes.set(id, setTimeout(() => commitDelete(id), 5000));
+  toast(`Borrado: ${entry.name}`, {
+    label: 'Deshacer',
+    run: () => {
+      clearTimeout(pendingDeletes.get(id)); pendingDeletes.delete(id);
+      state.entries.splice(Math.min(idx, state.entries.length), 0, entry);
+      recompute(); render();
+    },
+  });
+}
+
+// Si cierras la app antes de 5 s, el borrado se hace igualmente.
+addEventListener('pagehide', () => { for (const id of [...pendingDeletes.keys()]) commitDelete(id); });
+
+/* ---------- Recalcular una comida (descripción o foto de la etiqueta) ---------- */
+async function reanalyze(id, note, image) {
+  state.fixing = id; render();
+  try {
+    const upd = await api(`/api/entries/${id}/reanalyze`, {
+      method: 'POST', body: { note, image: image || state.imgCache[id] },
+    });
+    state.entries = state.entries.map((x) => (x.id === id ? upd : x));
+    recompute(); toast(`Recalculado: ${nf.format(upd.calories)} kcal`); loadWeek();
+  } catch (err) { toast(err.message); }
+  state.fixing = null; render();
+}
+
+$('list').addEventListener('submit', (e) => {
+  const f = e.target.closest('[data-fix]'); if (!f) return;
+  e.preventDefault();
+  const note = f.note.value.trim();
+  if (!note) { f.note.focus(); return toast('Escribe qué es para recalcular'); }
+  reanalyze(Number(f.dataset.fix), note);
+});
+
+async function readLabelPhoto(file) {
+  const img = await loadImage(file);
+  return resize(img, 1600, 0.85);   // más resolución para leer la letra pequeña
+}
+
+$('labelInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = '';
+  const target = state.labelTarget; state.labelTarget = null;
+  if (!file || !target) return;
+  const image = await readLabelPhoto(file);
+  if (target.type === 'entry') labelForEntry(target.id, image);
+  else await lookupIngredient({ image }, target.idx);
+});
+
+function labelForEntry(id, image) {
+  const entry = state.entries.find((x) => x.id === id);
+  const grams = (entry?.items || []).reduce((s, i) => s + (i.grams || 0), 0);
+  const note = `Esta foto es la tabla nutricional / etiqueta de "${entry?.name}". ` +
+    `Me he comido el envase entero${grams ? ` (unos ${Math.round(grams)} g)` : ''}. ` +
+    'Usa EXACTAMENTE los valores de la etiqueta; si da los del envase completo, usa esos.';
+  reanalyze(id, note, image);
+}
+
+/* ---------- Cámara propia: Comida / Código de barras / Etiqueta con marco ----------
+   Necesita HTTPS (o localhost). Si no se puede, usa la cámara normal del móvil. */
+const CAM_HINTS = {
+  food: 'Encuadra el plato',
+  barcode: 'Centra el código de barras',
+  label: 'Encuadra la tabla nutricional',
+};
+const cam = { stream: null, mode: 'food', onCapture: null, detector: null, timer: null, torch: false, busy: false };
+
+function canUseCam() {
+  return window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
+}
+
+function openCamera({ mode = 'food', lock = false, onCapture = null, fallback = null } = {}) {
+  if (!canUseCam()) {   // http desde el móvil: cámara del sistema
+    if (fallback) return fallback();
+    state.captureMode = mode;
+    return $('cameraInput').click();
+  }
+  cam.onCapture = onCapture; cam.fallback = fallback;
+  $('camModes').classList.toggle('locked', lock);
+  setCamMode(mode);
+  $('cam').showModal();
+  startStream();
+}
+
+async function startStream() {
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+    });
+    const v = $('camVideo'); v.srcObject = cam.stream; await v.play().catch(() => {});
+    const track = cam.stream.getVideoTracks()[0];
+    const caps = track.getCapabilities?.() || {};
+    $('camTorch').hidden = !caps.torch;
+    if (caps.focusMode?.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+    startDetect();
+  } catch (err) {
+    const fb = cam.fallback;
+    closeCamera();
+    toast('No tengo permiso para la cámara.', {
+      label: 'Usar la del móvil',
+      run: () => (fb ? fb() : $('cameraInput').click()),
+    });
+  }
+}
+
+function closeCamera() {
+  clearInterval(cam.timer); cam.timer = null;
+  cam.stream?.getTracks().forEach((t) => t.stop());
+  cam.stream = null; cam.torch = false;
+  $('camTorch').setAttribute('aria-pressed', 'false');
+  $('cam').classList.remove('detected');
+  if ($('cam').open) $('cam').close();
+}
+$('cam').addEventListener('close', () => { if (cam.stream) closeCamera(); });
+$('camClose').addEventListener('click', closeCamera);
+$('shootBtn').addEventListener('click', () => openCamera({ mode: 'food' }));
+
+function setCamMode(mode) {
+  cam.mode = mode;
+  $('cam').dataset.mode = mode;
+  $('camHint').textContent = CAM_HINTS[mode];
+  document.querySelectorAll('#camModes [data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === mode)));
+  requestAnimationFrame(placeHint);
+  startDetect();
+}
+$('camModes').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) setCamMode(b.dataset.mode); });
+
+function placeHint() {   // el texto de ayuda justo debajo del marco
+  const f = $('camFrame').getBoundingClientRect(), h = $('cam').getBoundingClientRect();
+  $('camHint').style.top = (f.bottom - h.top + 14) + 'px';
+}
+addEventListener('resize', () => { if ($('cam').open) placeHint(); });
+$('camFrame').addEventListener('transitionend', placeHint);
+
+$('camTorch').addEventListener('click', () => {
+  const track = cam.stream?.getVideoTracks()[0]; if (!track) return;
+  cam.torch = !cam.torch;
+  track.applyConstraints({ advanced: [{ torch: cam.torch }] }).catch(() => {});
+  $('camTorch').setAttribute('aria-pressed', String(cam.torch));
+});
+
+// Código de barras en vivo (Chrome/Android): lo detecta solo, sin pulsar.
+function startDetect() {
+  clearInterval(cam.timer); cam.timer = null;
+  $('cam').classList.toggle('live', false);
+  if (cam.mode !== 'barcode' || !cam.stream || !('BarcodeDetector' in window)) return;
+  try { cam.detector ||= new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); } catch { return; }
+  $('cam').classList.add('live');
+  cam.timer = setInterval(async () => {
+    if (cam.busy) return;
+    cam.busy = true;
+    try {
+      const codes = await cam.detector.detect($('camVideo'));
+      const code = codes.map((c) => c.rawValue).find((v) => /^\d{8,14}$/.test(v));
+      if (code) {
+        $('cam').classList.add('detected');
+        try { navigator.vibrate?.(40); } catch {}
+        const thumb = grabFrame(240, true);
+        setTimeout(() => { closeCamera(); addBarcode(code, thumb); }, 180);
+        clearInterval(cam.timer);
+      }
+    } catch {}
+    cam.busy = false;
+  }, 250);
+}
+
+// Recorta lo que hay dentro del marco (con un poco de margen) teniendo en cuenta el object-fit: cover.
+function frameCanvas(maxSide, square = false) {
+  const v = $('camVideo'), vw = v.videoWidth, vh = v.videoHeight;
+  const er = v.getBoundingClientRect(), fr = $('camFrame').getBoundingClientRect();
+  const scale = Math.max(er.width / vw, er.height / vh);
+  const ox = (er.width - vw * scale) / 2, oy = (er.height - vh * scale) / 2;
+  const m = 0.06;
+  let sx = (fr.left - er.left - ox) / scale, sy = (fr.top - er.top - oy) / scale;
+  let sw = fr.width / scale, sh = fr.height / scale;
+  sx -= sw * m; sy -= sh * m; sw *= 1 + 2 * m; sh *= 1 + 2 * m;
+  if (square) { const s = Math.min(sw, sh); sx += (sw - s) / 2; sy += (sh - s) / 2; sw = sh = s; }
+  sx = Math.max(0, sx); sy = Math.max(0, sy); sw = Math.min(vw - sx, sw); sh = Math.min(vh - sy, sh);
+  const k = Math.min(1, maxSide / Math.max(sw, sh));
+  const c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+const grabFrame = (size, square) => frameCanvas(size, square).toDataURL('image/jpeg', 0.75);
+
+$('camShutter').addEventListener('click', () => {
+  const v = $('camVideo');
+  if (!cam.stream || !v.videoWidth) return;
+  const big = cam.mode === 'food' ? 1024 : 1600;   // más resolución para leer letra pequeña
+  const image = frameCanvas(big).toDataURL('image/jpeg', cam.mode === 'food' ? 0.82 : 0.88);
+  const thumb = grabFrame(240, true);
+  const mode = cam.mode, onCapture = cam.onCapture;
+  try { navigator.vibrate?.(20); } catch {}
+  closeCamera();                                  // foto hecha: fuera de la cámara al instante
+  if (onCapture) onCapture(image);
+  else addCaptured(image, thumb, mode);
+});
+
+function addCaptured(image, thumb, mode) {
+  const tmp = { id: newId(), day: state.day, image, thumb, note: takeNote(), mode, status: 'pending' };
+  state.pending.unshift(tmp); savePending(); render();
+  submit(tmp);
+}
+
+function addBarcode(code, thumb) {
+  const tmp = { id: newId(), day: state.day, thumb, barcode: code, mode: 'barcode', status: 'pending' };
+  state.pending.unshift(tmp); savePending(); render();
+  submit(tmp);
+}
+
+/* ---------- Habituales (batido, etc.) ---------- */
+const CATALOG = [
+  { name: 'Plátano', unit: 'g', amount: 120, kcal: 89, protein: 1.1, carbs: 23, fat: 0.3 },
+  { name: 'Copos de avena', unit: 'g', amount: 40, kcal: 372, protein: 13.5, carbs: 59, fat: 7 },
+  { name: 'Crema de cacahuete', unit: 'g', amount: 15, kcal: 590, protein: 25, carbs: 16, fat: 50 },
+  { name: 'Proteína whey', unit: 'g', amount: 30, kcal: 390, protein: 75, carbs: 8, fat: 6 },
+  { name: 'Mass gainer', unit: 'g', amount: 100, kcal: 380, protein: 25, carbs: 65, fat: 3 },
+  { name: 'Cola Cao', unit: 'g', amount: 15, kcal: 375, protein: 6.8, carbs: 78, fat: 3.1 },
+  { name: 'Miel', unit: 'g', amount: 15, kcal: 304, protein: 0.3, carbs: 82, fat: 0 },
+  { name: 'Leche entera', unit: 'ml', amount: 200, kcal: 63, protein: 3.1, carbs: 4.7, fat: 3.6 },
+  { name: 'Leche semidesnatada', unit: 'ml', amount: 200, kcal: 46, protein: 3.1, carbs: 4.7, fat: 1.6 },
+  { name: 'Creatina', unit: 'g', amount: 5, kcal: 0, protein: 0, carbs: 0, fat: 0 },
+];
+
+let dlg = null;
+
+function ingTotals(ings) {
+  const t = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  for (const i of ings) { const f = (+i.amount || 0) / 100; for (const k in t) t[k] += (+i[k] || 0) * f; }
+  return t;
+}
+
+async function loadPresets() {
+  try { state.presets = await api('/api/presets'); } catch { state.presets = []; }
+  renderPresets();
+}
+
+function renderPresets() {
+  $('presets').innerHTML = state.presets.map((p) => `
+    <button class="preset" data-preset="${p.id}">
+      <span class="ic">${esc(p.icon)}</span>
+      <span><b>${esc(p.name)}</b><small>${nf.format(ingTotals(p.ingredients).kcal)} kcal</small></span>
+    </button>`).join('') + `<button class="preset add" data-preset="new">+ Crear habitual</button>`;
+}
+
+$('presets').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-preset]'); if (!b) return;
+  openPreset(b.dataset.preset === 'new' ? null : state.presets.find((p) => p.id === Number(b.dataset.preset)));
+});
+
+function openPreset(p) {
+  dlg = {
+    id: p?.id ?? null, name: p?.name || '', icon: p?.icon || '🍽️',
+    ings: (p?.ingredients || []).map((x, k) => ({ ...x, _o: k })),
+    editIdx: null, showAdd: !p, valuesChanged: false, busy: false,
+  };
+  renderPD();
+  $('presetDlg').showModal();
+}
+
+function renderPD() {
+  const isToday = state.day === ymd(new Date());
+  const t = ingTotals(dlg.ings);
+  const pencil = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const rows = dlg.ings.map((i, k) => `
+    <div class="ing ${dlg.editIdx === k ? 'edit' : ''}">
+      <div class="ing-top">
+        <div class="ing-name"><b id="pdn${k}">${esc(i.name)}</b><small>${nf.format(i.kcal)} kcal / 100 ${i.unit}</small></div>
+        <span class="ing-kcal" id="pdk${k}">${nf.format((i.kcal * i.amount) / 100)}<small> kcal</small></span>
+      </div>
+      <div class="ing-ctl">
+        <div class="stepper">
+          <button data-pd="dec" data-i="${k}" aria-label="Menos ${esc(i.name)}">−</button>
+          <label class="amt"><input inputmode="decimal" data-amt="${k}" value="${i.amount}" aria-labelledby="pdn${k}"><span>${i.unit}</span></label>
+          <button data-pd="inc" data-i="${k}" aria-label="Más ${esc(i.name)}">+</button>
+        </div>
+        <button class="ing-edit" data-pd="edit" data-i="${k}" aria-expanded="${dlg.editIdx === k}">${pencil}Valores</button>
+      </div>
+      <div class="per100">
+        <p class="hint">Por cada 100 ${i.unit}. Para que sea exacto, escanea la etiqueta.</p>
+        <div class="grid">
+          ${[['kcal', 'kcal', ''], ['protein', 'Prot.', 'p'], ['carbs', 'Carbos', 'c'], ['fat', 'Grasa', 'f']].map(([f, l, c]) => `
+            <label class="${c}">${l}<input inputmode="decimal" data-f="${f}" data-i="${k}" value="${i[f]}"></label>`).join('')}
+        </div>
+        <div class="per100-actions">
+          <button class="chip yolk" data-pd="label" data-i="${k}">📷 Escanear etiqueta</button>
+          <button class="chip tomato" data-pd="rm" data-i="${k}">Quitar</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const add = dlg.showAdd ? `
+    <div class="addbox ${dlg.busy ? 'busy' : ''}">
+      <p class="addbox-t">Añade un extra</p>
+      <div class="cat">${CATALOG.map((c, k) => `<button class="chip" data-pd="cat" data-c="${k}">${esc(c.name)}</button>`).join('')}</div>
+      <form class="other" id="pdOther">
+        <input name="q" placeholder="Otro: nesquik, dátiles…" autocomplete="off" aria-label="Buscar otro ingrediente">
+        <button class="chip blue" type="submit">${dlg.busy ? 'Buscando…' : 'Buscar'}</button>
+      </form>
+      <button class="chip yolk" data-pd="labelnew">📷 Escanear etiqueta de un producto</button>
+    </div>`
+    : `<button class="pd-add" data-pd="showadd"><span>+</span>Añadir extra</button>`;
+
+  $('pdBody').innerHTML = `
+    <div class="grab" aria-hidden="true"></div>
+    <div class="pd-head">
+      <input class="pd-emoji" id="pdIcon" value="${esc(dlg.icon)}" maxlength="4" aria-label="Icono">
+      <input class="pd-name" id="pdName" value="${esc(dlg.name)}" placeholder="Nombre, ej: Mi batido" aria-label="Nombre del habitual">
+      <button class="x" data-pd="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="pd-sum">
+      <div class="pd-kcal"><b id="pdKcal"></b><span>kcal</span></div>
+      <div class="pd-bar" id="pdBar"><i class="p"></i><i class="c"></i><i class="f"></i></div>
+      <div class="pd-macros" id="pdMac"></div>
+    </div>
+    <div class="pd-list">${rows}${add}</div>
+    <div class="pd-foot">
+      <div class="pd-actions">
+        <button class="btn" data-pd="save">Guardar</button>
+        <button class="btn primary" data-pd="log" id="pdLog"></button>
+      </div>
+      <p class="pd-help">${isToday ? '«Añadir hoy»' : '«Añadir»'} no cambia tu habitual; «Guardar» sí.
+        ${dlg.id ? '<button class="linkbtn" data-pd="del">Borrar habitual</button>' : ''}</p>
+    </div>`;
+  refreshTotals();
+}
+
+function refreshTotals() {
+  dlg.ings.forEach((i, k) => {
+    const el = $('pdk' + k);
+    if (el) el.innerHTML = `${nf.format((i.kcal * i.amount) / 100)}<small> kcal</small>`;
+  });
+  const t = ingTotals(dlg.ings);
+  const isToday = state.day === ymd(new Date());
+  $('pdKcal').textContent = nf.format(t.kcal);
+  $('pdLog').textContent = `${isToday ? 'Añadir hoy' : 'Añadir a ese día'} · ${nf.format(t.kcal)}`;
+  const parts = [t.protein * 4, t.carbs * 4, t.fat * 9];
+  $('pdBar').querySelectorAll('i').forEach((el, k) => { el.style.flexGrow = parts[k] || 0; });
+  $('pdMac').innerHTML = [['p', 'Proteína', t.protein], ['c', 'Carbos', t.carbs], ['f', 'Grasa', t.fat]]
+    .map(([c, l, v]) => `<span class="${c}"><i></i>${l} <b>${nf.format(v)} g</b></span>`).join('');
+}
+
+const toNum = (v) => Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
+const cleanIngs = (ings) => ings.map(({ _o, ...r }) => r);
+
+async function lookupIngredient(query, replaceIdx = null) {
+  dlg.busy = true; renderPD();
+  try {
+    const r = await api('/api/ingredient', { method: 'POST', body: query });
+    const vals = { name: r.name, unit: r.unit, kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat };
+    if (replaceIdx !== null && dlg.ings[replaceIdx]) {
+      // Al leer la etiqueta de un ingrediente que ya tienes, conserva tu nombre ("Mass gainer").
+      const { name: _ignored, ...nums } = vals;
+      Object.assign(dlg.ings[replaceIdx], nums); dlg.valuesChanged = true;
+      toast(`Etiqueta leída: ${nf.format(r.kcal)} kcal / 100 ${r.unit}`);
+    } else {
+      dlg.ings.push({ ...vals, amount: r.serving }); dlg.showAdd = false;
+    }
+  } catch (err) { toast(err.message); }
+  dlg.busy = false; renderPD();
+}
+
+$('pdBody').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pd]'); if (!b) return;
+  const k = Number(b.dataset.i);
+  const act = b.dataset.pd;
+  if (act === 'close') return $('presetDlg').close();
+  if (act === 'edit') { dlg.editIdx = dlg.editIdx === k ? null : k; return renderPD(); }
+  if (act === 'rm') { dlg.ings.splice(k, 1); dlg.editIdx = null; return renderPD(); }
+  if (act === 'inc' || act === 'dec') {
+    const i = dlg.ings[k];
+    const step = i.unit === 'ml' ? 50 : (i.amount >= 50 ? 10 : 5);
+    i.amount = Math.max(0, Math.round((i.amount + (act === 'inc' ? step : -step)) * 10) / 10);
+    document.querySelector(`[data-amt="${k}"]`).value = i.amount;
+    return refreshTotals();
+  }
+  if (act === 'showadd') { dlg.showAdd = true; return renderPD(); }
+  if (act === 'cat') { dlg.ings.push({ ...CATALOG[Number(b.dataset.c)] }); dlg.showAdd = false; return renderPD(); }
+  if (act === 'label') return openCamera({ mode: 'label', lock: true, fallback: () => { state.labelTarget = { type: 'ing', idx: k }; $('labelInput').click(); }, onCapture: (img) => lookupIngredient({ image: img }, k) });
+  if (act === 'labelnew') return openCamera({ mode: 'label', lock: true, fallback: () => { state.labelTarget = { type: 'ing', idx: null }; $('labelInput').click(); }, onCapture: (img) => lookupIngredient({ image: img }) });
+  if (act === 'save') return savePreset(true);
+  if (act === 'log') return logPreset();
+  if (act === 'del') {
+    if (!b.dataset.sure) {   // doble toque en vez de confirm()
+      b.dataset.sure = '1'; b.textContent = 'Toca otra vez para borrar';
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Borrar'; } }, 3000);
+      return;
+    }
+    try { await api('/api/presets/' + dlg.id, { method: 'DELETE' }); } catch (err) { return toast(err.message); }
+    $('presetDlg').close(); loadPresets();
+  }
+});
+
+$('pdBody').addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'pdName') dlg.name = t.value;
+  else if (t.id === 'pdIcon') dlg.icon = t.value;
+  else if (t.dataset.amt !== undefined) { dlg.ings[Number(t.dataset.amt)].amount = toNum(t.value); refreshTotals(); }
+  else if (t.dataset.f) { dlg.ings[Number(t.dataset.i)][t.dataset.f] = toNum(t.value); dlg.valuesChanged = true; refreshTotals(); }
+});
+
+$('pdBody').addEventListener('submit', (e) => {
+  if (e.target.id !== 'pdOther') return;
+  e.preventDefault();
+  const q = e.target.q.value.trim();
+  if (!q) { e.target.q.focus(); return toast('Escribe el ingrediente'); }
+  lookupIngredient({ name: q });
+});
+
+async function savePreset(close) {
+  if (!dlg.ings.length) { toast('Añade al menos un ingrediente'); return null; }
+  const body = { name: dlg.name.trim() || 'Habitual', icon: dlg.icon.trim() || '🍽️', ingredients: cleanIngs(dlg.ings) };
+  try {
+    const p = await api(dlg.id ? '/api/presets/' + dlg.id : '/api/presets', { method: dlg.id ? 'PUT' : 'POST', body });
+    dlg.id = p.id;
+    await loadPresets();
+    if (close) { $('presetDlg').close(); toast('Guardado'); }
+    return p;
+  } catch (err) { toast(err.message); return null; }
+}
+
+async function logPreset() {
+  if (!dlg.ings.length) return toast('Añade al menos un ingrediente');
+  let preset = state.presets.find((p) => p.id === dlg.id);
+  if (!preset) {                 // habitual nuevo: se guarda y se apunta
+    preset = await savePreset(false); if (!preset) return;
+  } else if (dlg.valuesChanged) {
+    // Los valores por 100 g (p. ej. leídos de la etiqueta del gainer) se recuerdan siempre;
+    // las cantidades y extras de hoy no.
+    const merged = preset.ingredients.map((o, k) => {
+      const m = dlg.ings.find((x) => x._o === k);
+      return m ? { ...o, name: m.name, unit: m.unit, kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat } : o;
+    });
+    await api('/api/presets/' + preset.id, { method: 'PUT', body: { name: preset.name, icon: preset.icon, ingredients: merged } });
+    loadPresets();
+  }
+  try {
+    const entry = await api(`/api/presets/${preset.id}/log`, {
+      method: 'POST', body: { day: state.day, ingredients: cleanIngs(dlg.ings), save: false },
+    });
+    $('presetDlg').close();
+    if (entry.day === state.day) state.entries.unshift(entry);
+    state.justAdded = entry.id;
+    recompute(); render(); loadWeek();
+    state.justAdded = null;
+    toast(`${entry.name}: +${nf.format(entry.calories)} kcal`);
+  } catch (err) { toast(err.message); }
+}
+
+let lastToday = ymd(new Date());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  retryOffline();
+  const today = ymd(new Date());
+  if (today !== lastToday) {
+    if (state.day === lastToday) loadDay(today);
+    lastToday = today;
+  }
+});
+
+/* ---------- Entrada con PIN y pantalla Personas ---------- */
+const gate = { users: [], pick: null, pin: '' };
+let booted = false;
+
+async function boot() {
+  if (!getToken()) return showGate();
+  try {
+    state.me = await api('/api/me');
+  } catch (e) {
+    if (e.status === 401) return;            // api() ya ha mostrado la entrada
+    return toast(e.message, { label: 'Reintentar', run: boot });
+  }
+  $('gate').hidden = true;
+  $('meInitial').textContent = (state.me.name || '?').trim().charAt(0).toUpperCase();
+  if (!booted) { booted = true; restorePending(); }
+  state.entries = []; state.pending = state.pending.filter((p) => p.status);
+  loadDay(state.day); loadPresets();
+}
+
+async function showGate() {
+  $('gate').hidden = false;
+  gate.pick = null; gate.pin = '';
+  try { const s = await api('/api/auth/state'); gate.users = s.users; gate.setup = !s.has_users; }
+  catch (e) { gate.users = []; gate.error = e.message; }
+  renderGate();
+}
+
+const initial = (n) => (n || '?').trim().charAt(0).toUpperCase();
+
+function renderGate() {
+  const brand = `<div class="gate-brand"><span class="brand-dot">${$('shootBtn').innerHTML}</span>Fotocal</div>`;
+  if (gate.setup) {
+    $('gateBody').innerHTML = `${brand}
+      <h1>Crea tu perfil</h1>
+      <p class="gate-sub">Elige un PIN de 4 números. Este móvil lo recordará y no te lo volverá a pedir.</p>
+      <form id="setupForm" class="gate-form">
+        <label for="gName">Tu nombre</label>
+        <input id="gName" autocomplete="given-name" maxlength="30" placeholder="Ej: Carlos">
+        <label for="gPin">PIN de 4 números</label>
+        <input id="gPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" autocomplete="new-password">
+        <p class="gate-err" id="gErr" role="alert"></p>
+        <button class="btn primary" type="submit">Crear perfil</button>
+      </form>`;
+    return;
+  }
+  if (!gate.pick) {
+    $('gateBody').innerHTML = `${brand}
+      <h1>¿Quién eres?</h1>
+      <div class="who">${gate.users.map((u) => `
+        <button class="who-btn" data-uid="${u.id}"><span class="avatar big">${esc(initial(u.name))}</span>${esc(u.name)}</button>`).join('')}
+      </div>
+      <p class="gate-err" role="alert">${esc(gate.error || '')}</p>`;
+    return;
+  }
+  const dots = [0, 1, 2, 3].map((i) => `<i class="${i < gate.pin.length ? 'on' : ''}"></i>`).join('');
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'];
+  $('gateBody').innerHTML = `${brand}
+    <button class="gate-back" data-gate="who">‹ Cambiar persona</button>
+    <h1>Hola, ${esc(gate.pick.name)}</h1>
+    <p class="gate-sub">Mete tu PIN</p>
+    <div class="dots ${gate.shake ? 'shake' : ''}" aria-label="${gate.pin.length} de 4 números">${dots}</div>
+    <p class="gate-err" role="alert">${esc(gate.error || '')}</p>
+    <div class="keypad">${keys.map((k) => k === 'back'
+      ? '<button data-key="back" aria-label="Borrar número">⌫</button>'
+      : k === 'ok' ? '<span></span>' : `<button data-key="${k}">${k}</button>`).join('')}</div>`;
+  gate.shake = false;
+}
+
+$('gateBody').addEventListener('click', async (e) => {
+  const who = e.target.closest('[data-uid]');
+  if (who) { gate.pick = gate.users.find((u) => u.id === Number(who.dataset.uid)); gate.pin = ''; gate.error = ''; return renderGate(); }
+  if (e.target.closest('[data-gate="who"]')) { gate.pick = null; gate.error = ''; return renderGate(); }
+  const key = e.target.closest('[data-key]'); if (!key || gate.busy) return;
+  if (key.dataset.key === 'back') gate.pin = gate.pin.slice(0, -1);
+  else if (gate.pin.length < 4) gate.pin += key.dataset.key;
+  gate.error = '';
+  renderGate();
+  if (gate.pin.length === 4) {
+    gate.busy = true;
+    try {
+      const r = await api('/api/auth/login', { method: 'POST', body: { user_id: gate.pick.id, pin: gate.pin } });
+      setToken(r.token); gate.busy = false; boot();
+    } catch (err) {
+      gate.busy = false; gate.pin = ''; gate.error = err.message; gate.shake = true;
+      try { navigator.vibrate?.([30, 40, 30]); } catch {}
+      renderGate();
+    }
+  }
+});
+
+$('gateBody').addEventListener('submit', async (e) => {
+  if (e.target.id !== 'setupForm') return;
+  e.preventDefault();
+  const name = $('gName').value.trim(), pin = $('gPin').value.trim();
+  if (!name) { $('gErr').textContent = 'Pon tu nombre.'; return $('gName').focus(); }
+  if (!/^\d{4}$/.test(pin)) { $('gErr').textContent = 'El PIN son 4 números.'; return $('gPin').focus(); }
+  try {
+    const r = await api('/api/auth/setup', { method: 'POST', body: { name, pin } });
+    setToken(r.token); boot();
+  } catch (err) { $('gErr').textContent = err.message; }
+});
+
+function ago(ts) {
+  if (!ts) return 'Nunca';
+  const s = Date.now() / 1000 - ts;
+  if (s < 120) return 'Ahora mismo';
+  if (s < 3600) return `Hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return `Hace ${Math.round(s / 3600)} h`;
+  const d = Math.round(s / 86400);
+  return d === 1 ? 'Ayer' : `Hace ${d} días`;
+}
+
+async function openPeople() {
+  if (!$('people').open) $('people').showModal();
+  if (!state.peopleList) $('peopleBody').innerHTML = '<div class="grab"></div><p class="gate-sub">Cargando…</p>';
+  try { state.peopleList = await api('/api/users/activity?day=' + ymd(new Date())); }
+  catch (e) { $('peopleBody').innerHTML = `<div class="grab"></div><p class="gate-err">${esc(e.message)}</p>`; return; }
+  renderPeople();
+}
+
+function renderPeople() {
+  const admin = !!state.me?.is_admin;
+  $('peopleBody').innerHTML = `
+    <div class="grab" aria-hidden="true"></div>
+    <div class="pd-head"><h3 class="sheet-t">Personas</h3>
+      <button class="x" data-pp="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <ul class="people">${state.peopleList.map((u) => {
+      const pct = Math.min(100, (u.kcal / (u.goal_kcal || 2600)) * 100);
+      const online = u.last_seen && Date.now() / 1000 - u.last_seen < 300;
+      const editing = state.pinEdit === u.id;
+      return `<li>
+        <span class="avatar ${online ? 'online' : ''}">${esc(initial(u.name))}</span>
+        <div class="pp-meta">
+          <b>${esc(u.name)}${u.id === state.me.id ? ' <small>(tú)</small>' : ''}</b>
+          <small>Última conexión: ${ago(u.last_seen)}${u.last_meal ? ` · última comida ${ago(u.last_meal).toLowerCase()}` : ''}</small>
+          <div class="pp-bar"><i style="width:${pct}%"></i></div>
+          <small>Hoy: ${u.meals} ${u.meals === 1 ? 'comida' : 'comidas'} · ${nf.format(u.kcal)} de ${nf.format(u.goal_kcal)} kcal</small>
+          ${admin && editing ? `
+            <form class="ap-row pin-row" data-pinfor="${u.id}">
+              <label class="sr" for="np${u.id}">PIN nuevo para ${esc(u.name)}</label>
+              <input id="np${u.id}" name="pin" placeholder="PIN nuevo" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off">
+              <button class="chip blue" type="submit">Guardar</button>
+              <button class="chip" type="button" data-pp="pincancel">Cancelar</button>
+            </form>` : ''}
+        </div>
+        ${admin && !editing ? `<button class="chip pp-pin" data-pp="pin" data-uid="${u.id}" aria-label="Cambiar PIN de ${esc(u.name)}">PIN</button>` : ''}
+      </li>`;
+    }).join('')}</ul>
+    ${admin ? `
+    <form class="add-person" id="addPerson">
+      <p class="addbox-t">Añadir a alguien</p>
+      <div class="ap-row">
+        <label class="sr" for="apName">Nombre</label><input id="apName" placeholder="Nombre" maxlength="30" autocomplete="off">
+        <label class="sr" for="apPin">PIN</label><input id="apPin" placeholder="PIN" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off">
+        <button class="chip blue" type="submit">Añadir</button>
+      </div>
+      <p class="gate-sub">Dale su PIN; con él entra en su móvil y tiene sus propias comidas. Solo tú puedes añadir gente y cambiar PINs.</p>
+    </form>` : ''}
+    <button class="linkbtn" data-pp="logout">Cerrar sesión en este móvil</button>`;
+  if (state.pinEdit) $('np' + state.pinEdit)?.focus();
+}
+$('peopleBtn').addEventListener('click', () => { state.pinEdit = null; openPeople(); });
+
+$('peopleBody').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pp]'); if (!b) return;
+  if (b.dataset.pp === 'close') return $('people').close();
+  if (b.dataset.pp === 'pin') { state.pinEdit = Number(b.dataset.uid); return renderPeople(); }
+  if (b.dataset.pp === 'pincancel') { state.pinEdit = null; return renderPeople(); }
+  if (b.dataset.pp === 'logout') {
+    try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+    setToken(''); $('people').close(); state.entries = []; state.peopleList = null; recompute(); render(); showGate();
+  }
+});
+
+$('peopleBody').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pinForm = e.target.closest('[data-pinfor]');
+  if (pinForm) {
+    const uid = Number(pinForm.dataset.pinfor), pin = pinForm.pin.value.trim();
+    if (!/^\d{4}$/.test(pin)) { pinForm.pin.focus(); return toast('El PIN son 4 números'); }
+    const who = state.peopleList.find((u) => u.id === uid)?.name || '';
+    try {
+      await api(`/api/users/${uid}/pin`, { method: 'PUT', body: { pin } });
+      state.pinEdit = null; renderPeople(); toast(`PIN de ${who} cambiado: ${pin}`);
+    } catch (err) { toast(err.message); }
+    return;
+  }
+  if (e.target.id !== 'addPerson') return;
+  const name = $('apName').value.trim(), pin = $('apPin').value.trim();
+  if (!name) { $('apName').focus(); return toast('Pon su nombre'); }
+  if (!/^\d{4}$/.test(pin)) { $('apPin').focus(); return toast('El PIN son 4 números'); }
+  try {
+    await api('/api/users', { method: 'POST', body: { name, pin } });
+    toast(`${name} añadido. Su PIN: ${pin}`); openPeople();
+  } catch (err) { toast(err.message); }
+});
+
+boot();
+</script>
+</body>
+</html>

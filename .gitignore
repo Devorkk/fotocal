@@ -1,0 +1,8 @@
+.env
+.claude/
+.venv/
+__pycache__/
+*.db
+model_state.json
+dev.crt
+dev.key
